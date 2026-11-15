@@ -43,9 +43,10 @@ DEMO_INVENTORY_ENABLED=true
 DEMO_INVENTORY_INTERVAL_MS=60000
 ```
 
-Domyslnie symulacja jest wylaczona. Profil `local` wlacza ja razem z danymi demo.
+Domyślnie symulacja jest wyłączona. Ustaw `DEMO_INVENTORY_ENABLED=true` w `.env`, aby ją włączyć.
 `DEMO_DATA_ENABLED` odpowiada za poczatkowe konta i produkty; to osobna funkcja od
-cyklicznego uzupelniania stanow. Bez symulacji nowy produkt ma 0 sztuk.
+cyklicznego uzupelniania stanow. Produkty z danych demo maja poczatkowy zapas; bez symulacji
+nowy produkt dodany recznie ma 0 sztuk.
 
 ## Testy
 
@@ -61,6 +62,6 @@ Te same scenariusze mozna uruchomic na PostgreSQL z Testcontainers:
 ```
 
 Ten profil wymaga dzialajacego Dockera. Zwykle `verify` uruchamia caly zestaw bez
-zewnetrznej bazy ani kluczy API i kontroluje pokrycie linii JaCoCo na poziomie 70%.
+zewnetrznej bazy ani kluczy API i kontroluje pokrycie linii JaCoCo na poziomie 78%.
 Raport: `target/site/jacoco/index.html`. Kod wygenerowany przez Lomboka jest oznaczony
 `@lombok.Generated`; recznie napisane klasy nie sa wykluczane.

@@ -20,7 +20,7 @@
         <tbody>
         <tr th:each="product : ${productsPage.content}">
             <td th:text="${product.title}"></td>
-            <td th:text="${product.price}"></td>
+            <td th:text="${product.price} + ' zł'"></td>
             <td th:text="${product.quantity == null or product.quantity == 0 ? 'Chwilowo niedostepny' : product.quantity + ' szt.'}"></td>
             <td>
                 <a th:href="@{/api/productDetails/{productId}(productId=${product.id})}" class="btn btn-info">Szczegóły</a>

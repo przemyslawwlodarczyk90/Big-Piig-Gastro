@@ -10,7 +10,7 @@
     <ul class="list-group mb-3">
         <li class="list-group-item" th:each="product : ${productsPage.content}">
             <p th:text="${product.quantity == null or product.quantity == 0 ? 'Chwilowo niedostepny' : 'Dostepne sztuki: ' + product.quantity}"></p><h2 th:text="${product.title}">Tytuł Produktu</h2>
-            <p><strong>Cena:</strong> <span th:text="${product.price}">Cena</span></p>
+            <p><strong>Cena:</strong> <span th:text="${product.price} + ' zł'">Cena</span></p>
             <p><strong>Typ:</strong> <span th:text="${product.productType}">Typ Produktu</span></p>
             <div>
                 <a th:href="@{/api/productDetails/{productId}(productId=${product.id})}" class="btn btn-primary">Szczegóły</a>

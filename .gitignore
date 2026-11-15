@@ -3,3 +3,8 @@
 /.local-data/
 /.build-logs/
 /application-dev.properties
+.env
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars

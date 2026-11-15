@@ -4,7 +4,7 @@ import com.example.projektsklep.model.dto.AddressDTO;
 import lombok.Builder;
 import lombok.Data;
 
-import javax.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotBlank;
 
 
 @Data

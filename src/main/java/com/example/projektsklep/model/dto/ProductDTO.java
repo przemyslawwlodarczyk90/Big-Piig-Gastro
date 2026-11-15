@@ -3,9 +3,9 @@ package com.example.projektsklep.model.dto;
 import com.example.projektsklep.model.enums.ProductType;
 import lombok.Builder;
 
-import javax.validation.constraints.NotNull;
-import javax.validation.constraints.Min;
-import javax.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
 import java.math.BigDecimal;
 @Builder
 public record ProductDTO(

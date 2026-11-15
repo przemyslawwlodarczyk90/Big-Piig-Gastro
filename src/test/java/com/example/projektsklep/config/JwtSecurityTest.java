@@ -3,7 +3,7 @@ package com.example.projektsklep.config;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -25,11 +25,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class JwtSecurityTest {
     @Autowired MockMvc mvc;
     @Autowired PasswordEncoder passwords;
-    @MockBean UserDetailsService users;
+    @MockitoBean UserDetailsService users;
 
     @RestController
     static class Probe {
-        @GetMapping({"/account/test", "/admin/test", "/orders", "/users", "/swagger-ui/index.html"})
+        @GetMapping({"/account/test", "/admin/test", "/orders", "/users", "/swagger-ui/index.html", "/survey"})
         String account(java.security.Principal principal) { return principal.getName(); }
     }
 
@@ -53,6 +53,13 @@ class JwtSecurityTest {
         mvc.perform(get("/admin/test").cookie(cookie)).andExpect(status().isForbidden());
         mvc.perform(post("/logout").cookie(cookie).with(csrf()))
                 .andExpect(redirectedUrl("/home")).andExpect(cookie().maxAge(JwtTokens.COOKIE, 0));
+    }
+
+    @Test
+    void paidAssistantRequiresLoginAndPagesCannotBeFramed() throws Exception {
+        var guest = mvc.perform(get("/survey")).andExpect(status().is3xxRedirection()).andReturn();
+        assertTrue(guest.getResponse().getRedirectedUrl().endsWith("/user/login"));
+        assertEquals("DENY", guest.getResponse().getHeader("X-Frame-Options"));
     }
 
     @Test

@@ -1,0 +1,28 @@
+#!/bin/bash
+set -euxo pipefail
+
+# Rezerwa pamieci dla malego serwera z aplikacja i baza.
+dd if=/dev/zero of=/swapfile bs=1M count=1024
+chmod 600 /swapfile
+mkswap /swapfile
+swapon /swapfile
+echo '/swapfile swap swap defaults 0 0' >> /etc/fstab
+
+dnf install -y docker git cronie
+systemctl enable --now docker crond
+
+mkdir -p /usr/local/lib/docker/cli-plugins
+curl -fsSL https://github.com/docker/compose/releases/download/v2.29.7/docker-compose-linux-aarch64 \
+  -o /usr/local/lib/docker/cli-plugins/docker-compose
+chmod +x /usr/local/lib/docker/cli-plugins/docker-compose
+
+git clone ${repo_url} /opt/big-piig
+
+cat > /etc/cron.d/big-piig-backup <<'EOF'
+BACKUP_BUCKET=${backup_bucket}
+PATH=/usr/local/bin:/usr/bin:/bin
+15 3 * * * root sh /opt/big-piig/deploy/backup-db.sh
+EOF
+
+# Pierwsze uruchomienie; udaje sie, gdy parametry SSM juz istnieja. Pozniej wdraza workflow Deploy.
+SSM_PREFIX=${ssm_prefix} sh /opt/big-piig/deploy/deploy.sh latest || echo "Pierwsze wdrozenie pominiete"

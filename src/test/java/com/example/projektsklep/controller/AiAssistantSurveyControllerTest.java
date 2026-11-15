@@ -6,7 +6,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.web.servlet.MockMvc;
@@ -20,13 +20,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 @ExtendWith(SpringExtension.class)
-@WebMvcTest(AiAssistantSurveyController.class)
+@WebMvcTest(value = AiAssistantSurveyController.class, properties = "app.ai.daily-limit-per-user=3")
+@org.springframework.context.annotation.Import(com.example.projektsklep.service.SurveyQuota.class)
 class AiAssistantSurveyControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
 
-    @MockBean
+    @MockitoBean
     private AIAssistantSurveyService aiAssistantSurveyService;
 
     @Test
@@ -69,5 +70,20 @@ class AiAssistantSurveyControllerTest {
                 .andExpect(view().name("ai_assistant_survey_form"))
                 .andExpect(model().attributeExists("error"))
                 .andExpect(model().attribute("error", "Przepraszamy, wystąpił problem. Spróbuj ponownie później."));
+    }
+
+    @Test
+    @WithMockUser(username = "limited")
+    void handleSurveySubmit_OverDailyLimit_ShouldNotCallPaidApi() throws Exception {
+        for (int i = 0; i < 3; i++) {
+            mockMvc.perform(post("/survey").with(csrf())).andExpect(status().isOk());
+        }
+        org.mockito.Mockito.clearInvocations(aiAssistantSurveyService);
+
+        mockMvc.perform(post("/survey").with(csrf()))
+                .andExpect(view().name("ai_assistant_survey_form"))
+                .andExpect(model().attributeExists("error"));
+
+        org.mockito.Mockito.verifyNoInteractions(aiAssistantSurveyService);
     }
 }

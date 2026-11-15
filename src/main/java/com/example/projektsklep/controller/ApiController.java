@@ -13,8 +13,10 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.util.UriUtils;
 
 
+import java.nio.charset.StandardCharsets;
 import java.security.Principal;
 import java.util.Optional;
 
@@ -104,7 +106,7 @@ public class ApiController {
     @Operation(summary = "Wyświetla drzewo kategorii")
     @GetMapping("/categoryTree")
     public String categoryTree() {
-        return "categories_tree";
+        return "redirect:/categories";
     }
 
 
@@ -125,6 +127,6 @@ public class ApiController {
     @Operation(summary = "Obsługuje formularz pogodowy")
     @PostMapping("/weather")
     public String handleWeatherForm(@RequestParam(name = "city") String city) {
-        return "redirect:/weather?city=" + city;
+        return "redirect:/api/weather?city=" + UriUtils.encode(city, StandardCharsets.UTF_8);
     }
 }

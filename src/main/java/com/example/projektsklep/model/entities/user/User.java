@@ -9,8 +9,6 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.hibernate.annotations.LazyCollection;
-import org.hibernate.annotations.LazyCollectionOption;
 import java.util.HashSet;
 
 import java.util.Date;
@@ -55,8 +53,7 @@ public class User {
     @Column(name = "avatar_path")
     private String avatarPath;
 
-    @ManyToMany
-    @LazyCollection(LazyCollectionOption.FALSE)
+    @ManyToMany(fetch = FetchType.EAGER)
     private Set<Role> roles;
 
     @Column(name = "created_at")

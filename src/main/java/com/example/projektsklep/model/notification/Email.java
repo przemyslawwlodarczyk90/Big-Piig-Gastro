@@ -2,34 +2,28 @@ package com.example.projektsklep.model.notification;
 
 import com.example.projektsklep.model.entities.order.Observable;
 import com.example.projektsklep.model.entities.order.Order;
-
-import java.io.ByteArrayOutputStream;
-import java.io.PrintStream;
-
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class Email implements Observer {
 
-    private Order order;
-    private ByteArrayOutputStream capturedOutput;
+    private static final Logger logger = LoggerFactory.getLogger(Email.class);
 
+    private final Order order;
+    private final StringBuilder capturedOutput = new StringBuilder();
 
     public Email(Order order) {
         this.order = order;
-        this.capturedOutput = new ByteArrayOutputStream();
     }
-
 
     @Override
     public void update(Observable observable) {
-        if (observable instanceof Order) {
-            Order order = (Order) observable;
-            PrintStream oldStream = System.out;
-            System.setOut(new PrintStream(capturedOutput));
-            System.out.println("E-mail - zamówienie numer: " + order.getId() + " zmieniło status na: " + order.getOrderStatus());
-            System.setOut(oldStream);
+        if (observable instanceof Order changed) {
+            String message = "E-mail - zamówienie numer: " + changed.getId() + " zmieniło status na: " + changed.getOrderStatus();
+            capturedOutput.append(message);
+            logger.info(message);
         }
     }
-
 
     public String getCapturedOutput() {
         return capturedOutput.toString();

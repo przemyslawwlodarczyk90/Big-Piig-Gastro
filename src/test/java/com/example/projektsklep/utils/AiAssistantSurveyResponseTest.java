@@ -15,24 +15,18 @@ class AIAssistantSurveyResponseTest {
     }
 
     @Test
-    void processSurveyResponse_ReturnsCorrectPrompt() {
+    void processSurveyResponse_IncludesAllSurveyAnswers() {
         AiAssistantSurveyResponse response = new AiAssistantSurveyResponse();
         response.setCuisineType("polska");
-        response.setRestaurantSize("mały");
+        response.setRestaurantSize("20-50 osób");
         response.setBudget("średni");
         response.setFurniturePreferences("nowoczesne");
         response.setDecorationDetails("tak");
 
+        String prompt = service.processSurveyResponse(response);
 
-        String actualPrompt = service.processSurveyResponse(response);
-        String expectedPrompt = "Pomóż mi stworzyć biznes plan - listę zakupów dla nowo otwieranej restauracji." +
-                "Typ kuchni: Polska kuchnia. Wielkość lokalu: mały. Budżet: Średni. " +
-                "Preferencje meblowe: Nowoczesne meble. Dekoracje: Zależy na dekoracjach. Wyniki podaje w bardzo ładnej liście. " +
-                "Weź pod uwagę wszystkie aspekty o których piszę poniżej. Nawet wielkość lokalu. " +
-                "Staraj się podać przedmioty do kupienia nawet z ilością. Dopisz też parę zdań od siebie nt. urządzania lokalu.";
-
-
-        assertEquals(expectedPrompt, actualPrompt);
-    }}
-
-
+        assertTrue(prompt.contains("Typ kuchni: Polska kuchnia. Wielkość lokalu: 20-50 osób. Budżet: Średni. "
+                + "Preferencje meblowe: Nowoczesne meble. Dekoracje: Zależy na dekoracjach."));
+        assertTrue(prompt.contains("każdy w osobnej linii"));
+    }
+}

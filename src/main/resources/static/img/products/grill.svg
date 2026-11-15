@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" width="240" height="180" role="img" aria-label="Urządzenie grillowe">
+  <rect width="240" height="180" rx="12" fill="#b91c1c"/>
+  <g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M60 95h120M60 115h120M75 95v20M100 95v20M125 95v20M150 95v20M80 115l-12 35M160 115l12 35"/><path d="M95 72c-8-12 8-14 0-28M125 72c-8-12 8-14 0-28M155 72c-8-12 8-14 0-28"/>
+  </g>
+</svg>

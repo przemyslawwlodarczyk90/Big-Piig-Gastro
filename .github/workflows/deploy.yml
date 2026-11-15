@@ -1,0 +1,38 @@
+name: Deploy
+
+# Wdrozenie uruchamiane recznie. Dostep do AWS przez OIDC, bez trwalych kluczy w GitHubie.
+# Wymagane zmienne repozytorium: AWS_REGION, AWS_DEPLOY_ROLE_ARN, EC2_INSTANCE_ID.
+on:
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: Tag obrazu (SHA commita albo latest)
+        default: latest
+        required: true
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      IMAGE_TAG: ${{ inputs.image_tag }}
+    steps:
+      - name: Sprawdz format tagu
+        run: printf '%s' "$IMAGE_TAG" | grep -Eq '^[A-Za-z0-9._-]+$'
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - name: Uruchom wdrozenie na serwerze
+        env:
+          INSTANCE_ID: ${{ vars.EC2_INSTANCE_ID }}
+        run: |
+          command_id=$(aws ssm send-command \
+            --instance-ids "$INSTANCE_ID" \
+            --document-name AWS-RunShellScript \
+            --parameters "commands=[\"sh /opt/big-piig/deploy/deploy.sh $IMAGE_TAG\"]" \
+            --query Command.CommandId --output text)
+          aws ssm wait command-executed --command-id "$command_id" --instance-id "$INSTANCE_ID"

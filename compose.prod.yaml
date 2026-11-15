@@ -1,0 +1,66 @@
+# Produkcja na jednym serwerze: Caddy (HTTPS) -> aplikacja -> PostgreSQL.
+# Porty 80 i 443 wystawia tylko Caddy; baza i aplikacja sa dostepne wylacznie w sieci Dockera.
+name: big-piig
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:?Ustaw DOMAIN}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+  app:
+    image: ${APP_IMAGE:-ghcr.io/przemyslawwlodarczyk90/big-piig-gastro:latest}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/${DB_NAME:-bigpiig}
+      DB_USERNAME: ${DB_USERNAME:-bigpiig}
+      DB_PASSWORD: ${DB_PASSWORD:?Ustaw DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?Ustaw JWT_SECRET}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      WEATHER_API_KEY: ${WEATHER_API_KEY:-}
+      DEMO_DATA_ENABLED: ${DEMO_DATA_ENABLED:-false}
+      DEMO_ADMIN_PASSWORD: ${DEMO_ADMIN_PASSWORD:-}
+      DEMO_USER_PASSWORD: ${DEMO_USER_PASSWORD:-}
+      DEMO_INVENTORY_ENABLED: ${DEMO_INVENTORY_ENABLED:-false}
+    mem_limit: 900m
+    logging: &logging
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-bigpiig}
+      POSTGRES_USER: ${DB_USERNAME:-bigpiig}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Ustaw DB_PASSWORD}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    mem_limit: 512m
+    logging: *logging
+
+volumes:
+  db-data:
+  caddy-data:
+  caddy-config:

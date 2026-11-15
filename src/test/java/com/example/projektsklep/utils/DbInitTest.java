@@ -21,8 +21,8 @@ class DbInitTest {
         var init = new DbInit(users, roles, mock(PasswordEncoder.class), categories,
                 mock(ProducerRepository.class), products, mock(OrderRepository.class));
         ReflectionTestUtils.setField(init, "demoDataEnabled", true);
-        ReflectionTestUtils.invokeMethod(init, "postConstruct");
-        ReflectionTestUtils.invokeMethod(init, "postConstruct");
+        init.run(null);
+        init.run(null);
         verify(roles, never()).save(any());
         verify(users, never()).save(any());
         verifyNoInteractions(categories, products);
@@ -35,7 +35,7 @@ class DbInitTest {
         when(roles.findByRoleType(any())).thenReturn(Optional.empty());
         var init = new DbInit(users, roles, mock(PasswordEncoder.class), mock(CategoryRepository.class),
                 mock(ProducerRepository.class), mock(ProductRepository.class), mock(OrderRepository.class));
-        ReflectionTestUtils.invokeMethod(init, "postConstruct");
+        init.run(null);
         verify(roles, times(2)).save(any());
         verifyNoInteractions(users);
     }

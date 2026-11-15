@@ -2,8 +2,8 @@ package com.example.projektsklep.model.dto;
 
 import lombok.Builder;
 
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.Size;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 @Builder
 public record ProducerDTO(

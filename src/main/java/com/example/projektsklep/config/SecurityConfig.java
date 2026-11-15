@@ -33,8 +33,7 @@ public class SecurityConfig {
 
     @Bean
     public AuthenticationProvider authenticationProvider() {
-        DaoAuthenticationProvider authenticationProvider = new DaoAuthenticationProvider();
-        authenticationProvider.setUserDetailsService(userDetailsService);
+        DaoAuthenticationProvider authenticationProvider = new DaoAuthenticationProvider(userDetailsService);
         authenticationProvider.setPasswordEncoder(passwordEncoder());
         return authenticationProvider;
     }
@@ -52,6 +51,7 @@ public class SecurityConfig {
                         .requestMatchers("/admin/**", "/orders/**", "/orders", "/users/**", "/users",
                                 "/swagger-ui/**", "/v3/api-docs/**").hasAuthority("ADMIN")
                         .requestMatchers("/account/**").hasAuthority("USER")
+                        .requestMatchers("/survey").authenticated()
                         .requestMatchers("/**").permitAll())
                 .formLogin((form) -> form
                         .loginPage("/user/login")
@@ -66,8 +66,7 @@ public class SecurityConfig {
                         .addLogoutHandler((request, response, authentication) -> tokens.writeCookie(request, response, ""))
                         .logoutSuccessUrl("/home")
                         .permitAll())
-                .cors(cors -> cors.disable())
-                .headers(headers -> headers.frameOptions(frameOptions -> frameOptions.disable()));
+                .cors(cors -> cors.disable());
 
         return http.build();
     }

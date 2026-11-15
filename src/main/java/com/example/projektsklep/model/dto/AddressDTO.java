@@ -1,7 +1,7 @@
 package com.example.projektsklep.model.dto;
 
 import lombok.Builder;
-import javax.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotBlank;
 
 @Builder
 
